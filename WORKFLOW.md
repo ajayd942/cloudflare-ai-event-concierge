@@ -7,7 +7,6 @@ tracker:
   required_labels:
     - design-only
   active_states:
-    - Ready for Agent
     - In Progress
     - Agent QA
   terminal_states:
@@ -71,7 +70,7 @@ Before editing, fail closed unless the issue belongs to this project, is labeled
 
 For an eligible issue:
 
-1. Move it to `In Progress` and create or update one `## Codex Workpad` comment containing the plan, acceptance criteria, validation, and evidence.
+1. Confirm the human dispatched it in `In Progress`, then create or update one `## Codex Workpad` comment containing the plan, acceptance criteria, validation, and evidence.
 2. Fetch `origin/main`, create a new `symphony/<issue-identifier>-<short-slug>` branch, and read `AGENTS.md`, the issue, the approved baseline, and applicable approved artifacts.
 3. Produce only the documentation or Linear control-plane output authorized by the issue. Do not change application code, cloud resources, secrets, credentials, billing, DNS, or production state.
 4. Validate every acceptance criterion and all applicable repository checks. Review the complete diff for scope, security, privacy, cost, and unsupported claims.
@@ -80,7 +79,7 @@ For an eligible issue:
 7. Only when the branch is pushed, checks pass, and the review packet is complete, atomically move the issue to `Human Review` and assign reviewer `65c7a930-259a-42c5-b166-424290a77605`.
 8. Stop. Never merge the PR, deploy, roll back production, create or rotate secrets, change trust policy, or mark the issue `Done`.
 
-If a reviewer requests changes, the human returns the issue to `In Progress`; resume the preserved workspace, address the accepted feedback, update the same workpad, push the revision, and return it to `Human Review`. If the PR is merged, only the human marks the issue `Done` and releases the next blocked seed issue.
+If a reviewer requests changes, the human returns the issue to `In Progress`; resume the preserved workspace, address the accepted feedback, update the same workpad, push the revision, and return it to `Human Review`. If the PR is merged, only the human marks the issue `Done` and dispatches the next blocked seed issue by moving it from `Inbox` to `In Progress`.
 
 ## Linear states
 
@@ -91,8 +90,7 @@ If a reviewer requests changes, the human returns the issue to `In Progress`; re
 | `Design Review` | Human | Technical documents await approval |
 | `Ready for Planning` | Human | Approved design may be decomposed |
 | `Plan Review` | Human | Proposed issue graph awaits approval |
-| `Ready for Agent` | Symphony | Approved, unblocked, executable work |
-| `In Progress` | Agent | Agent is actively working |
+| `In Progress` | Human → Agent | Human dispatch signal and agent working state |
 | `Agent QA` | Agent | Implementation and evidence are being verified |
 | `Human Review` | Human | Review-ready PR or document packet |
 | `Ready to Merge` | Human | Review approved; merge is authorized |
@@ -103,7 +101,7 @@ If a reviewer requests changes, the human returns the issue to `In Progress`; re
 
 ## Dispatch eligibility
 
-For implementation work, Symphony may dispatch only issues in `Ready for Agent` that:
+For implementation work, Symphony may dispatch only issues that the owner moved to `In Progress` and that:
 
 - Have approved linked design documents
 - Have explicit scope and non-goals
@@ -116,7 +114,7 @@ For implementation work, Symphony may dispatch only issues in `Ready for Agent` 
 
 An issue may omit pre-existing approved design documents only when all of these are true:
 
-- The owner approved it and moved it to `Ready for Agent`.
+- The owner approved it and moved it to `In Progress`.
 - It has the `design-only` label and is one of the four seed issues: product definition, HLD/ADRs, detailed design, or implementation task-graph generation.
 - Its predecessor approval gate is complete, its documentation scope and non-goals are explicit, and its acceptance criteria are testable.
 - It changes only the specified documentation or control-plane artifacts; it does not change application code, infrastructure, secrets, credentials, or deployments.
@@ -126,7 +124,7 @@ The exception removes the design bootstrap cycle only. It does not weaken any im
 ## Agent lifecycle
 
 1. Claim one eligible Linear issue and create an isolated workspace.
-2. Move it to `In Progress` and record the working branch.
+2. Confirm it is in `In Progress` and record the working branch.
 3. Read the issue, linked approved documents, `AGENTS.md`, and applicable ADRs.
 4. Implement only the approved scope.
 5. Run required verification and move to `Agent QA`.

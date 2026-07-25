@@ -57,18 +57,18 @@ The dashboard is available at `http://127.0.0.1:4040`. To stop the foreground re
 
 The start script deliberately fails if either Keychain credential is missing. It also refuses to launch from a dirty checkout or from a branch other than `main`.
 
-If the dashboard reports `unknown variant reject`, the effective workflow is missing `codex.approval_policy: never`. Stop the runner, restore the reviewed setting on clean `main`, rerun `doctor.sh`, and only then return the canary issue to `Ready for Agent`.
+If the dashboard reports `unknown variant reject`, the effective workflow is missing `codex.approval_policy: never`. Stop the runner, restore the reviewed setting on clean `main`, rerun `doctor.sh`, and only then return the canary issue to `In Progress`.
 
 If Git reports `Operation not permitted` for `.git/FETCH_HEAD` or other Git metadata, stop the runner and verify that both `codex.thread_sandbox: danger-full-access` and `codex.turn_sandbox_policy.type: dangerFullAccess` are present on clean `main`. Do not create a nested recovery clone or silently weaken another control.
 
 ## Seed execution sequence
 
-1. Keep all four seed issues outside `Ready for Agent` while setup is being reviewed.
-2. After this configuration PR is merged and `doctor.sh` passes, the owner moves only Seed 1 to `Ready for Agent`.
+1. Keep all four seed issues in `Inbox` while setup is being reviewed.
+2. After this configuration PR is merged and `doctor.sh` passes, the owner moves only Seed 1 from `Inbox` to `In Progress`.
 3. Symphony claims Seed 1, creates a workspace, produces a documentation PR, attaches it to Linear, assigns the owner, and moves the issue to `Human Review`.
 4. The owner reviews the PR. For requested changes, move the issue to `In Progress`; Symphony resumes the same workspace and returns it to `Human Review` after validation.
 5. The owner merges an approved PR and marks the seed issue `Done`.
-6. The owner moves the next now-unblocked seed issue to `Ready for Agent`.
+6. The owner moves the next now-unblocked seed issue from `Inbox` to `In Progress`.
 7. Repeat through the implementation-task-graph seed. Generated implementation issues remain in `Plan Review` until the owner approves the graph.
 
 ## Pull-request boundary

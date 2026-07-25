@@ -38,7 +38,7 @@
 | G-03 | Seed work | Manually create only four initial Linear issues: product definition, HLD/ADRs, detailed design, and implementation task-graph generation. | Solves the orchestration bootstrap problem without manually decomposing implementation. |
 | G-04 | Seed dependencies | Make each seed issue depend on human approval of the previous issue. | Symphony cannot race ahead of review gates. |
 | G-05 | Design dispatch exception | Add a `design-only` label and a narrow dispatch rule allowing approved documentation tasks to run without pre-existing approved design documents. | Removes the current circular dependency while prohibiting application-code changes from design tasks. |
-| G-06 | Implementation dispatch | Dispatch implementation only from `Ready for Agent`, with approved linked designs, explicit acceptance criteria, completed dependencies, and no blocking label. | Linear remains the execution control plane. |
+| G-06 | Implementation dispatch | The owner dispatches implementation by moving an eligible issue from `Inbox` to `In Progress`, with approved linked designs, explicit acceptance criteria, completed dependencies, and no blocking label. | Linear remains the execution control plane. |
 | G-07 | Completion boundary | A successful Symphony run stops at `Human Review`; it never merges, deploys, or marks work `Done`. | Every material result reaches the owner before becoming authoritative. |
 | G-08 | Symphony environment | Run the official reference implementation locally on the owner’s trusted Mac first, not on a public server. | Reduces runner exposure during the portfolio build. |
 | G-09 | Concurrency | Start at one active agent; increase to two only after three successful documentation/code canaries and an explicit owner decision. | Limits simultaneous mistakes while the harness matures. |
@@ -458,8 +458,8 @@ Documentation seed issues use the `design-only` label. That label permits docume
 ### Approve and dispatch implementation
 
 1. The owner reviews each document PR and either requests changes or records approval.
-2. The task-graph issue creates proposed implementation issues in `Plan Review`, never directly in `Ready for Agent`.
-3. The owner approves the task graph and moves only eligible, unblocked issues to `Ready for Agent`.
+2. The task-graph issue creates proposed implementation issues in `Plan Review`, never directly in `In Progress`.
+3. The owner approves the task graph and moves only eligible, unblocked issues to `In Progress`.
 4. Symphony implements one issue per isolated workspace, runs required verification, opens a PR, assigns the owner, and stops at `Human Review`.
 5. The owner alone authorizes merge, staging validation, production configuration, deployment, rollback, and `Done`.
 
