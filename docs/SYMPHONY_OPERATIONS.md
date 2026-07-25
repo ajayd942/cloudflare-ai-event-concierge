@@ -59,6 +59,8 @@ The start script deliberately fails if either Keychain credential is missing. It
 
 If the dashboard reports `unknown variant reject`, the effective workflow is missing `codex.approval_policy: never`. Stop the runner, restore the reviewed setting on clean `main`, rerun `doctor.sh`, and only then return the canary issue to `In Progress`.
 
+`codex.stall_timeout_ms` is deliberately `0`. Five minutes without a Codex notification can be legitimate long reasoning or a slow tool, so Symphony must not discard the active turn and start another session automatically. Multiple independently configured Symphony projects may still run concurrently. If this project is genuinely stuck, inspect its issue API, session log, process state, and token movement; then stop this foreground runner and retry deliberately once after recording the evidence.
+
 If Git reports `Operation not permitted` for `.git/FETCH_HEAD` or other Git metadata, stop the runner and verify that both `codex.thread_sandbox: danger-full-access` and `codex.turn_sandbox_policy.type: dangerFullAccess` are present on clean `main`. Do not create a nested recovery clone or silently weaken another control.
 
 ## Seed execution sequence
