@@ -14,7 +14,7 @@ The sole exception is an owner-approved seed issue labeled `design-only`: it may
 
 ## Working rules
 
-- Work only on an approved Linear issue in `Ready for Agent`.
+- Work only on an approved Linear issue that the human dispatched to `In Progress`, or on continuing work in `Agent QA`.
 - Stay within the issue's stated scope and non-goals.
 - Use an isolated branch/worktree for every issue.
 - Never commit directly to `main`.

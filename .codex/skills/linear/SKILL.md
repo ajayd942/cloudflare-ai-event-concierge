@@ -10,6 +10,7 @@ Use the `linear_graphql` tool injected by Symphony. Never retrieve, print, or st
 ## Rules
 
 - Read the current issue, state, labels, relations, comments, and attachments before mutating it.
+- Treat `In Progress` as the human dispatch signal. Never move an inactive issue into it yourself.
 - Send one narrowly scoped GraphQL operation per tool call and treat any top-level `errors` array as failure.
 - Use exactly one active comment headed `## Codex Workpad`; update it instead of creating progress-comment noise.
 - Resolve workflow state IDs from the issue's team or `docs/LINEAR_CONFIGURATION.md`; do not guess IDs.
