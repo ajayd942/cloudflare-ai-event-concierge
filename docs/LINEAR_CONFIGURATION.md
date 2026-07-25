@@ -24,7 +24,7 @@ This document records non-secret Linear identifiers required by the Symphony run
 | `Design Review` | started | `0922ca65-4fc0-4411-94a8-ab3bfe6b81a5` |
 | `Ready for Planning` | unstarted | `d338925a-87aa-40d0-bdbd-e4d615e65c0b` |
 | `Plan Review` | started | `c53551b6-9143-4ade-b5e4-94a6485ea354` |
-| `Ready for Agent` | unstarted | `962de297-d52b-4323-a421-197fdffd7596` |
+| `Ready for Agent` (unused by Symphony) | unstarted | `962de297-d52b-4323-a421-197fdffd7596` |
 | `In Progress` | started | `67d69005-0b89-4401-85b9-a12c94dbbb1a` |
 | `Agent QA` | started | `e6dde4d7-1708-423f-bb1d-0bdab62e8e74` |
 | `Human Review` | started | `45a6dfc4-efef-4643-b1c2-0af96bf8052e` |
@@ -35,6 +35,11 @@ This document records non-secret Linear identifiers required by the Symphony run
 | `Rejected` | canceled | `1234adbf-9751-4057-8758-32ddd291d754` |
 
 The default Linear states `Backlog`, `Todo`, `In Review`, `Canceled`, and `Duplicate` remain available for unrelated work. The pre-existing `xpenser` project and onboarding issue are outside this project's scope and were not modified.
+
+The common dispatch contract comes from
+[`symphony-onboard-repo` PR #2](https://github.com/ajayd942/symphony-onboard-repo/pull/2),
+source commit `30fd937`: moving an eligible issue from `Inbox` to `In Progress`
+is the single human dispatch signal.
 
 ## Control labels
 
@@ -48,7 +53,7 @@ The default Linear states `Backlog`, `Todo`, `In Review`, `Canceled`, and `Dupli
 
 ## Seed issue chain
 
-All seed issues begin in `Inbox`, carry `design-only`, and are assigned to the owner for initial approval. The owner releases only the next eligible issue after approving and merging its predecessor.
+All seed issues begin in `Inbox`, carry `design-only`, and are assigned to the owner for initial approval. After approving and merging a predecessor, the owner dispatches only the next eligible issue by moving it to `In Progress`.
 
 | Order | Deliverable | Linear issue | Initially blocked by |
 |---:|---|---|---|
@@ -59,7 +64,7 @@ All seed issues begin in `Inbox`, carry `design-only`, and are assigned to the o
 
 ## Runtime invariants
 
-- Dispatch only owner-approved issues in this project and in `Ready for Agent`.
+- Dispatch only owner-approved issues that the human moved from `Inbox` to `In Progress`. `Ready for Agent` is not a Symphony-active state.
 - Require approved linked designs for implementation; allow only the documented `design-only` seed exception when its label ID is configured and its predecessor gate is complete.
 - Reject dispatch when any human-control label is present.
 - Start with one active agent; raising concurrency to two requires three successful canaries and an explicit owner decision.
