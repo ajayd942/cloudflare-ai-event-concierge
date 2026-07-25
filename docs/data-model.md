@@ -2,6 +2,24 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** Content can become stale, partially mixed, or unrecoverable if
+  KV, Vectorize, cache, and coordinator records are treated as interchangeable
+  sources.
+- **Decision:** Keep complete validated publications and immutable snapshots in
+  KV, use canonical IDs/hashes, treat Vectorize and cache as rebuildable, and
+  store only operation metadata in the coordinator.
+- **Example:** If Vectorize returns an entry from yesterday’s version, the
+  Worker discards it because its namespace and metadata do not match the current
+  KV version; it never uses the vector record as answer text.
+- **Trade-off:** Complete versioned documents and retained snapshots use more
+  storage than in-place edits, but make reads internally consistent and
+  rollback auditable.
+- **Approval requested:** Approve the schemas, key registry, limits, canonical
+  encoding, five-version semantic retention, and migration rules. Resource IDs,
+  production content, and destructive cleanup remain human-controlled.
+
 ## Authority and canonical encoding
 
 Workers KV is the readable authority for draft and published content. Vectorize

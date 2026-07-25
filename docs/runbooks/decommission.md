@@ -3,6 +3,21 @@
 Status: Proposed; every production, DNS, billing, secret, and deletion action is
 owner-only.
 
+## Owner review guide
+
+- **Problem:** Turning off a Worker alone can leave live credentials, charges,
+  DNS, misleading portfolio claims, or unrecoverable evidence behind.
+- **Decision:** Decommission in an evidence-preserving order: disable traffic,
+  back up approved records, update public claims, revoke authority, then remove
+  exact verified resources.
+- **Scenario:** If the demo is retired, credentials are not revoked before the
+  final encrypted export is verified, and broad or guessed resource deletions
+  are never used.
+- **Trade-off and approval:** A rollback window leaves some resources briefly
+  present, but prevents irreversible cleanup mistakes. Approve the sequence;
+  scope, retention, deletion, DNS, billing, and every execution step remain
+  owner-only.
+
 ## Trigger and approval
 
 The owner may decommission when the portfolio objective is met/abandoned,

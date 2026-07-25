@@ -3,6 +3,22 @@
 Status: Proposed; backup location, keys, restore, and production actions are
 owner-only.
 
+## Owner review guide
+
+- **Problem:** KV and snapshots are not an owner-controlled disaster-recovery
+  copy; a bad deletion, account problem, or integrity failure could remove the
+  only usable content history.
+- **Decision:** Export validated content and manifests to encrypted
+  owner-controlled storage, test restore in isolation, and restore production
+  only by creating a reviewed new version.
+- **Scenario:** If current content is lost, the operator imports a verified
+  backup into staging or a new recovery target and rebuilds vectors from KV; the
+  operator never treats saved vector values as authority.
+- **Trade-off and approval:** Encrypted custody and quarterly restore tests add
+  owner work but provide evidence the backup is usable. Approve this procedure;
+  the storage location, keys, retention, and production recovery remain
+  separately owner-only.
+
 ## Backup
 
 Trigger after every production publish/rollback and on the approved periodic

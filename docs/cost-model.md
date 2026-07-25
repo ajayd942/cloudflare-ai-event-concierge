@@ -2,6 +2,22 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** A public AI demo can turn abuse, retries, or changed provider
+  terms into unexpected charges or quota exhaustion.
+- **Decision:** Keep Cloudflare services on eligible Free plans, target at most
+  USD 5 in normal monthly variable cost, bound every expensive request, and
+  disable or pause instead of automatically buying more capacity.
+- **Example:** If Anthropic usage reaches 80% of the owner-set monthly limit,
+  the owner disables runtime, investigates aggregate request modes, and
+  reforecasts before re-enabling; the system does not raise the limit itself.
+- **Trade-off:** The concierge may become unavailable during a quota or pricing
+  problem. That loss of availability is accepted to preserve cost authority.
+- **Approval requested:** Approve the formulas, alert/containment thresholds,
+  and Free-only posture. Exact budgets, provider alerts, billing, and any plan
+  change remain owner inputs.
+
 ## Policy
 
 Normal operation targets no more than USD 5 per month, excluding the already
@@ -16,7 +32,7 @@ promise that provider terms remain unchanged.
 
 ## Planning snapshot
 
-Official provider pages were revalidated on 2026-07-23:
+Official provider pages were revalidated on 2026-07-25:
 
 | Service | Relevant current planning fact | Source |
 |---|---|---|

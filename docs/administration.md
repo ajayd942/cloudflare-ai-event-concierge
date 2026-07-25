@@ -6,6 +6,23 @@ This guide describes the protected, nontechnical admin workflow. It does not
 grant production content authority; the repository owner approves production
 content, identities, runtime enablement, and rollback execution.
 
+## Owner review guide
+
+- **Problem:** A correct backend can still be operated unsafely if an
+  administrator mistakes saving or previewing for publishing, retries a timed
+  out operation as new work, or assumes semantic indexing is authoritative.
+- **Decision:** Make draft, preview, publish, rollback, import/export, and
+  runtime control visibly separate workflows with explicit confirmation and
+  recovery guidance.
+- **Example:** If publish times out after the new KV document commits, the admin
+  retries the same operation instead of pressing publish again; the UI then
+  reports the already-current version and avoids a duplicate publication.
+- **Trade-off:** Extra review screens and confirmations slow rare admin actions,
+  but reduce accidental public changes and ambiguous recovery.
+- **Approval requested:** Approve this as the expected admin experience and
+  operator behavior. Production content approval and every production action
+  remain owner-only.
+
 ## Safety rules
 
 - Use only fictional or sanitized information approved for public display.

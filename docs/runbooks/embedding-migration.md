@@ -3,6 +3,21 @@
 Status: Proposed; index creation, model activation, production migration, and
 resource deletion are owner-only.
 
+## Owner review guide
+
+- **Problem:** Changing a model, tokenizer, pooling rule, dimensions, or metric
+  changes what every vector means. Mixing old and new vectors can retrieve the
+  wrong content even when IDs look valid.
+- **Decision:** Give the change a new embedding version and index, calibrate and
+  evaluate it independently, activate it as one reviewed publication/config
+  change, and retain the old version for rollback.
+- **Scenario:** A new model that passes staging is rebuilt from production KV;
+  staging vector values are never copied, and production never queries the old
+  index under the new version label.
+- **Trade-off and approval:** Parallel indexes temporarily use more quota and
+  operations, but prevent mixed semantics. Approve this procedure; creation,
+  migration, activation, cleanup, and production rollback remain owner-only.
+
 ## Trigger
 
 Any embedding model, tokenizer, pooling, input template, dimensions, or metric

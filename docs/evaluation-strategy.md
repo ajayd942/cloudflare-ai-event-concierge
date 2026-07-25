@@ -2,6 +2,24 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** A fluent demo can look successful while retrieving the wrong
+  source, changing a critical date, answering an unsupported question, or
+  leaking a prompt.
+- **Decision:** Separate source selection from answer wording, calibrate only on
+  a sanitized calibration split, lock a release split, and block release when
+  critical safety, quality, browser, failure, or performance gates fail.
+- **Example:** A threshold that improves a failed release case cannot be tuned
+  against that same case and reported as independent evidence; it requires a
+  reviewed dataset version and a newly locked evaluation.
+- **Trade-off:** The gates may delay release and numeric thresholds remain
+  intentionally unknown until evidence exists. Unique exact answers remain
+  available; other retrieval fails closed without an approved artifact.
+- **Approval requested:** Approve the dataset composition, calibration method,
+  gates, browser matrix, failure tests, targets, and evidence record—not a claim
+  that those future targets have already passed.
+
 ## Evidence policy
 
 Targets in this document are release gates, not current results. A result may be

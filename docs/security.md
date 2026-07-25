@@ -2,6 +2,25 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** The public widget, admin identity, stored content, AI providers,
+  and automation cross different trust boundaries. A single permissive fallback
+  could expose admin state, private data, executable content, or unbounded cost.
+- **Decision:** Layer Access plus an application allowlist for admin, exact
+  origins, fresh Turnstile and rate controls, closed schemas, plain-text
+  rendering, approved links, metadata-only telemetry, and fail-closed trust
+  behavior.
+- **Example:** A valid Cloudflare Access token for an identity not on the
+  application allowlist still receives `FORBIDDEN`; an Access policy mistake
+  therefore does not automatically grant application authority.
+- **Trade-off:** Provider or key-discovery outages can deny admin or chat and
+  strict controls can reject legitimate traffic. Availability is sacrificed
+  rather than bypassing authentication, validation, privacy, or spend controls.
+- **Approval requested:** Approve the threat model, residual risks, and control
+  contracts. Actual identities, origins, secrets, trust policy, production
+  content, retention confirmation, and production changes remain owner inputs.
+
 ## Security objectives
 
 1. Only current administrator-approved public content can ground an answer.

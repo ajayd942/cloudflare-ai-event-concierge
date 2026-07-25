@@ -2,6 +2,21 @@
 
 Status: Proposed; production execution is owner-only.
 
+## Owner review guide
+
+- **Problem:** Rebuilding or deploying the wrong artifact can make staging
+  evidence irrelevant, and deployment success does not prove routes, trust,
+  content compatibility, or cost controls are safe.
+- **Decision:** Deploy the exact reviewed artifact, keep runtime and host
+  exposure off, verify boundaries and smokes, and record a compatible rollback
+  deployment before enablement.
+- **Scenario:** If `/admin` loses Access protection after deployment, runtime
+  remains off and the recorded prior Worker is restored; the issue is not
+  “fixed” by weakening another control.
+- **Trade-off and approval:** The sequence slows release and may keep a healthy
+  build disabled while evidence completes. Approve it as the default; merge,
+  credentials, production deploy/rollback, and enablement remain owner-only.
+
 ## Preconditions
 
 - Approved PR is merged by the owner and required checks pass.

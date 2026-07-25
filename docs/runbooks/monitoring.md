@@ -3,6 +3,22 @@
 Status: Proposed; production containment, alert destinations, and policy changes
 are owner-only.
 
+## Owner review guide
+
+- **Problem:** Monitoring that stores conversations creates privacy risk, while
+  an alert without a containment path does not protect availability, safety, or
+  cost.
+- **Decision:** Monitor no-AI health, aggregate stable metadata, versions,
+  quotas, quality modes, and scheduled control evidence; route each alert to a
+  bounded runbook.
+- **Scenario:** A spike in generated responses is investigated through counts,
+  cache modes, token totals, and versions—not raw visitor questions—and runtime
+  is disabled if runaway cost is credible.
+- **Trade-off and approval:** Metadata-only signals may make diagnosis slower,
+  but preserve the no-conversation-log promise. Approve the cadence and
+  triage; destinations, thresholds, containment, and re-enable remain
+  owner-only.
+
 ## Scheduled monitoring
 
 - Hourly: external `/health` check with no AI call.

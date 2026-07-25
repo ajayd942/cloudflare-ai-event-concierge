@@ -2,6 +2,24 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** An incident is the worst time to invent authority, evidence, or
+  recovery order. A technically valid action can destroy evidence or widen the
+  impact when performed at the wrong time.
+- **Decision:** Use these trigger-specific procedures with explicit
+  preconditions, containment, verification, stop conditions, and human-only
+  production authority.
+- **Example:** A publish warning after commit uses the publish recovery path,
+  not an improvised second publish or Worker rollback; the new content version
+  may already be authoritative.
+- **Trade-off:** Operators must pause and collect bounded evidence instead of
+  taking the fastest apparent action, which improves recoverability and audit
+  quality.
+- **Approval requested:** Approve these as the default operational procedures.
+  Each production execution, destructive action, secret/trust change, billing
+  change, and re-enable decision still requires separate owner authority.
+
 These runbooks preserve human-only authority. An agent may prepare evidence in
 an approved issue but may not create/rotate secrets, change DNS/billing/trust
 policy, deploy production, publish production content, execute rollback, pause,
@@ -26,3 +44,6 @@ reason/incident reference, before/after versions or state, exact safe checks and
 results, rollback/containment target, and follow-up. Records never contain raw
 questions, answers, history, tokens, JWTs, emails, IPs, secrets, guest data,
 provider payloads, or complete content documents.
+
+All runbooks follow the repository
+[documentation and review standard](../DOCUMENTATION_STANDARD.md).

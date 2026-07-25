@@ -3,6 +3,21 @@
 Status: Proposed; all secret creation, reading, installation, revocation, and
 rotation are human-only.
 
+## Owner review guide
+
+- **Problem:** Copying a suspected secret into a ticket or test can widen an
+  exposure, while replacing it without revoking the old credential leaves the
+  original risk active.
+- **Decision:** Contain without displaying the value, create a scoped
+  replacement under owner control, verify by presence/behavior, revoke the old
+  credential, and separately assess where exposure occurred.
+- **Scenario:** A key found in Git is rotated immediately, but the incident
+  remains open because rotation does not erase repository history or settle
+  notification obligations.
+- **Trade-off and approval:** Rotation may briefly disable runtime or reset rate
+  buckets. Approve this response pattern; every secret action, history remedy,
+  trust change, and notification decision remains human-only.
+
 ## Trigger
 
 - Scheduled owner rotation;

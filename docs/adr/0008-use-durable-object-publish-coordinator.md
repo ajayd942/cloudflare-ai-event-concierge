@@ -11,6 +11,25 @@ Supersedes: None
 
 Superseded by: None
 
+## Owner review guide
+
+- **Problem:** KV can show two callers different recent values and cannot
+  atomically reserve a publish. A browser timeout or two admins clicking
+  publish could otherwise create conflicting versions or repeat expensive side
+  effects.
+- **Decision:** Route every content transition in an environment through one
+  strongly consistent SQLite-backed Durable Object. It records progress and
+  retry results while KV remains the readable content authority.
+- **Example:** The Worker writes the new publication and then resets before the
+  browser receives a response. A retry with the same key resumes from the
+  recorded checkpoint and returns the same version; it does not publish again.
+- **Trade-off:** This adds a Cloudflare binding, storage schema, monitoring, and
+  another failure dependency. When it is unavailable, admin mutations fail
+  closed while valid public KV reads continue.
+- **Approval requested:** Approve the coordinator choice, one namespace per
+  environment, and seven-day replay window. Namespace creation, migration, and
+  production deployment remain separately owner-approved.
+
 ## Context
 
 The approved HLD requires a strict serialization and idempotency primitive for
@@ -159,4 +178,4 @@ Operational and cost consequences:
   [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)
   and
   [SQLite storage](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/)
-  documentation, revalidated 2026-07-23
+  documentation, revalidated 2026-07-25

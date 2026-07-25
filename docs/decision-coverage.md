@@ -2,6 +2,24 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** A large design can appear complete while silently dropping an
+  approved requirement or disguising an unresolved environment choice as an
+  implementation decision.
+- **Decision:** Account for every approved planning and product identifier as
+  specified, preserved, explicitly superseded, or owner-supplied, with a link
+  to detailed evidence.
+- **Example:** The matrix does not invent production origins for security
+  decisions S-01–S-05; it fixes exact-origin validation and records the actual
+  origins as blocked owner inputs.
+- **Trade-off:** Ranges make the matrix compact, so reviewers must follow links
+  for per-rule detail. Automated expansion verifies that no identifier inside a
+  range is omitted.
+- **Approval requested:** Confirm that this disposition accurately preserves
+  the approved baseline and that the listed owner inputs are appropriately
+  withheld from agent authority.
+
 ## Reading the matrix
 
 Ranges are inclusive and account for every identifier between their endpoints;

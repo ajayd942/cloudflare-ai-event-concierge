@@ -2,6 +2,25 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** The approved architecture names the services but does not by
+  itself prevent mixed content versions, unsafe middleware order, duplicate
+  publishes, unbounded model work, or ambiguous recovery.
+- **Decision:** Fix module responsibilities, validation order, authoritative
+  state, deadlines, cache behavior, and a recoverable publish/rollback state
+  machine before implementation tasks are created.
+- **Example:** If semantic indexing fails after a new KV publication commits,
+  the publication remains current and serves lexically. Its separate
+  version-specific status becomes `failed`; the Worker does not rewrite content
+  or query stale vectors.
+- **Trade-off:** The design favors fail-closed admin actions and explicit
+  degraded public modes over maximum availability. It also adds coordinator and
+  version bookkeeping in exchange for deterministic recovery.
+- **Approval requested:** Approve these low-level boundaries and failure rules,
+  including ADR-0008. This package still grants no code, cloud, or production
+  authority.
+
 ## Document control
 
 | Field | Value |

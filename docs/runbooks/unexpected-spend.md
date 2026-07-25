@@ -3,6 +3,20 @@
 Status: Proposed; budgets, billing, provider limits, traffic policy, and
 production state are owner-only.
 
+## Owner review guide
+
+- **Problem:** Abuse, cache failure, retries, or a pricing change can exhaust a
+  Free quota or create model charges before a functional outage is obvious.
+- **Decision:** Alert at staged thresholds, disable at credible runaway risk,
+  diagnose with aggregate path/usage metadata, and reforecast before
+  re-enabling; never auto-upgrade or raise limits.
+- **Scenario:** At 80% of the monthly Anthropic limit, runtime and host exposure
+  stay off until the dominant request path is understood and a reviewed fix
+  demonstrates bounded usage.
+- **Trade-off and approval:** The service may pause while budget remains, but
+  the owner retains financial control. Approve these triggers and containment
+  defaults; billing, limits, traffic policy, and re-enable remain owner-only.
+
 ## Triggers
 
 - 50%, 80%, or 100% budget/usage threshold;

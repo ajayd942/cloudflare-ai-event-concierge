@@ -2,6 +2,24 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** Incident diagnosis can worsen an outage or create a privacy leak
+  if operators dump payloads, weaken controls, or make speculative production
+  changes.
+- **Decision:** Start from request IDs, versions, stable error categories, and
+  aggregate metrics; contain first when safety is uncertain; then follow the
+  named runbook without collecting conversations or secrets.
+- **Example:** For a wrong answer, record the content/retrieval/prompt versions
+  and selected source IDs, not the visitor’s raw question. Disable runtime for a
+  critical fact error, reproduce with a sanitized case, and choose content
+  rollback or a reviewed retrieval fix.
+- **Trade-off:** Metadata-only diagnosis can take longer than inspecting raw
+  payloads, but preserves the application’s no-conversation-log boundary.
+- **Approval requested:** Approve this diagnostic boundary and symptom-to-runbook
+  routing. Production containment, configuration, rollback, and repair remain
+  owner-controlled.
+
 ## Safe diagnostic boundary
 
 Start with the server request ID, route, timestamp window, environment,

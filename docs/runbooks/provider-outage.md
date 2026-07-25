@@ -3,6 +3,19 @@
 Status: Proposed; production containment and trust/configuration changes are
 owner-only.
 
+## Owner review guide
+
+- **Problem:** Provider failure can tempt an operator to bypass Turnstile,
+  Access, relevance gates, or version checks just to restore availability.
+- **Decision:** Use the documented degradation for each dependency and never
+  substitute stores/models or weaken trust without a reviewed design.
+- **Scenario:** If Vectorize is unavailable, current KV content continues
+  through lexical retrieval; if Access keys cannot be validated, admin fails
+  closed instead of accepting an unverified token.
+- **Trade-off and approval:** Some failures make chat or admin unavailable.
+  Approve that availability trade-off and this recovery path; containment,
+  trust/config changes, and re-enable remain owner-only.
+
 ## Classify
 
 Use stable metadata to identify KV, Durable Object, Workers AI, Vectorize,

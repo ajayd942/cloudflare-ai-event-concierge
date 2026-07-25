@@ -2,6 +2,26 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** A correct artifact can still cause harm if staging and production
+  share resources, deployment implicitly enables traffic, or code/content/
+  embedding changes are combined without a clear rollback target.
+- **Decision:** Build once, isolate every environment, deploy to staging first,
+  require explicit owner approval for production, and keep runtime plus the
+  wedding-site feature flag off until separate evidence passes.
+- **Example:** A production Worker may deploy successfully while its current
+  content schema is incompatible. Runtime stays off and the recorded previous
+  deployment is restored; the system does not expose a partly compatible
+  release.
+- **Trade-off:** Separate resources and gates add setup and release work, but
+  limit blast radius and preserve human control. Availability never justifies
+  an automatic paid upgrade or bypass.
+- **Approval requested:** Approve this topology, release evidence, separation of
+  code/content/embedding actions, and rollback boundary. Creating resources,
+  configuring secrets/DNS, deploying, enabling, or rolling back production
+  remains owner-only.
+
 ## Authority
 
 This document specifies a future human-controlled deployment. It does not

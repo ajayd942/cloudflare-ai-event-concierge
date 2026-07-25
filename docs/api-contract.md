@@ -2,6 +2,24 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** Browser, admin, and Worker implementations can disagree in small
+  but dangerous ways—such as accepting an unknown field, overwriting a newer
+  draft, or retrying publish as a second operation.
+- **Decision:** Fix one closed, versioned JSON contract with explicit limits,
+  stable error codes, strong ETags for change detection, and idempotency keys
+  for publish/rollback recovery.
+- **Example:** If two admin tabs edit revision 12, the first save changes the
+  ETag. The second receives `DRAFT_CONFLICT` and must reconcile instead of
+  silently replacing the first edit.
+- **Trade-off:** Strict schemas reject speculative client fields and require a
+  new API version for breaking changes, but make validation and failure
+  handling predictable.
+- **Approval requested:** Approve the route, schema, limit, error, concurrency,
+  CORS, and header contracts below. This does not approve an implementation or
+  any production endpoint.
+
 ## Contract rules
 
 - All APIs are HTTPS JSON. Request and response bodies use UTF-8.

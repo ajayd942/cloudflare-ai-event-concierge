@@ -2,6 +2,23 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
+## Owner review guide
+
+- **Problem:** Similar-looking text or a confident model can produce an answer
+  from irrelevant, stale, or unsupported information.
+- **Decision:** Require current KV content, independently gated lexical and
+  semantic evidence, an approved calibration artifact, bounded context, and a
+  fixed no-model fallback when relevance is insufficient.
+- **Example:** A question mentioning “7:00” cannot select an otherwise similar
+  entry containing only “5:00” on lexical evidence. If no safe current candidate
+  remains, the visitor receives the fixed fallback and Claude is not called.
+- **Trade-off:** Conservative gates reject some questions that might have been
+  answerable, and lexical-only degradation has lower paraphrase recall. This is
+  accepted to prevent invented event facts and unbounded model use.
+- **Approval requested:** Approve normalization, scoring, embedding, calibration,
+  fusion, prompt, output, cache, and failure contracts. Numeric gates remain a
+  later owner-reviewed evidence artifact.
+
 ## Outcome and invariants
 
 The retrieval layer combines deterministic lexical evidence with current-version
