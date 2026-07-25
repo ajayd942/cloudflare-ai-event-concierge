@@ -2,24 +2,13 @@
 
 Status: Proposed; production rollback is owner-only.
 
-## Owner review guide
-
-- **Problem:** Overwriting current KV with an old snapshot would erase history
-  and make clients, cache, and semantic state disagree.
-- **Decision:** Roll back content by validating an immutable snapshot and
-  publishing it as a new version with lineage to the source.
-- **Scenario:** If today’s venue answer is unsafe, runtime is disabled and
-  yesterday’s approved snapshot becomes a new ULID; yesterday’s snapshot and
-  today’s bad version both remain auditable.
-- **Trade-off and approval:** History consumes bounded storage and rollback
-  still needs semantic rebuilding, but recovery is traceable. Approve this
-  default; target selection, production execution, and re-enable remain
-  owner-only.
-
 ## Trigger
 
 Use when current published content is incorrect/unsafe and an approved immutable
 snapshot should be restored. Worker code rollback is a different operation.
+Overwriting current KV with that snapshot would erase history and make clients,
+cache, and semantic state disagree, so rollback publishes the snapshot as a new
+version with lineage to the source.
 
 ## Preconditions
 
@@ -44,6 +33,10 @@ snapshot should be restored. Worker code rollback is a different operation.
 7. Export/back up the newly published version.
 8. Owner re-enables runtime only after evidence passes; wedding feature flag is
    a separate decision.
+
+If today's venue answer is unsafe, for example, yesterday's approved snapshot
+becomes a new ULID. The bad version and the source snapshot remain auditable,
+while the new version receives its own semantic rebuild.
 
 ## Failure
 

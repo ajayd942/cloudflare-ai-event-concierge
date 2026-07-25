@@ -2,26 +2,6 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
-## Owner review guide
-
-- **Problem:** A correct artifact can still cause harm if staging and production
-  share resources, deployment implicitly enables traffic, or code/content/
-  embedding changes are combined without a clear rollback target.
-- **Decision:** Build once, isolate every environment, deploy to staging first,
-  require explicit owner approval for production, and keep runtime plus the
-  wedding-site feature flag off until separate evidence passes.
-- **Example:** A production Worker may deploy successfully while its current
-  content schema is incompatible. Runtime stays off and the recorded previous
-  deployment is restored; the system does not expose a partly compatible
-  release.
-- **Trade-off:** Separate resources and gates add setup and release work, but
-  limit blast radius and preserve human control. Availability never justifies
-  an automatic paid upgrade or bypass.
-- **Approval requested:** Approve this topology, release evidence, separation of
-  code/content/embedding actions, and rollback boundary. Creating resources,
-  configuring secrets/DNS, deploying, enabling, or rolling back production
-  remains owner-only.
-
 ## Authority
 
 This document specifies a future human-controlled deployment. It does not
@@ -38,6 +18,11 @@ deployment, rollback, or production access.
   separate production actions.
 - Agents stop at review; only the owner merges, deploys, publishes production
   content, rolls back, changes trust settings, or marks work Done.
+
+A successful build is not proof that its bindings, content schema, trust
+settings, or rollback target are safe. Building once, isolating environments,
+and separating code, content, and embedding changes adds release work but keeps
+staging mistakes out of production and preserves a clear containment path.
 
 ## Environment topology
 
@@ -178,6 +163,11 @@ Use the [deployment runbook](runbooks/deploy.md). High-level gates:
 8. Owner separately publishes/approves production content if needed.
 9. Owner enables runtime only after content/index/smoke evidence.
 10. Owner separately enables the wedding feature flag after host-site checks.
+
+Deployment success alone never enables traffic. If the deployed Worker cannot
+read the current content schema, runtime and the wedding feature flag remain off
+while the owner restores the recorded compatible deployment or approves a
+recovery plan.
 
 ## Monitoring
 

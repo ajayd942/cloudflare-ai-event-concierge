@@ -3,24 +3,14 @@
 Status: Proposed; production containment and trust/configuration changes are
 owner-only.
 
-## Owner review guide
-
-- **Problem:** Provider failure can tempt an operator to bypass Turnstile,
-  Access, relevance gates, or version checks just to restore availability.
-- **Decision:** Use the documented degradation for each dependency and never
-  substitute stores/models or weaken trust without a reviewed design.
-- **Scenario:** If Vectorize is unavailable, current KV content continues
-  through lexical retrieval; if Access keys cannot be validated, admin fails
-  closed instead of accepting an unverified token.
-- **Trade-off and approval:** Some failures make chat or admin unavailable.
-  Approve that availability trade-off and this recovery path; containment,
-  trust/config changes, and re-enable remain owner-only.
-
 ## Classify
 
 Use stable metadata to identify KV, Durable Object, Workers AI, Vectorize,
 Anthropic, Turnstile, Access/JWKS, Cache API, or broad Cloudflare outage.
 Never collect raw request/provider payloads or weaken validation to test.
+Restoring availability does not justify bypassing Turnstile, Access, relevance
+gates, or version checks. The dependency-specific behavior below may make chat
+or admin unavailable, which is the accepted trade-off for preserving trust.
 
 ## Expected degradation
 
@@ -34,6 +24,10 @@ Never collect raw request/provider payloads or weaken validation to test.
 | Access/JWKS | Admin fails closed; public may remain |
 | Publish coordinator | Admin mutations fail closed; public KV reads remain |
 | KV current content/runtime | Public unavailable; no vector/cache/model authority |
+
+Vectorize failure, for example, leaves current KV content available through
+lexical retrieval. Access key-validation failure instead denies admin access
+rather than accepting an unverified token.
 
 ## Procedure
 

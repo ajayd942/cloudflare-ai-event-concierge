@@ -2,24 +2,6 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
-## Owner review guide
-
-- **Problem:** Incident diagnosis can worsen an outage or create a privacy leak
-  if operators dump payloads, weaken controls, or make speculative production
-  changes.
-- **Decision:** Start from request IDs, versions, stable error categories, and
-  aggregate metrics; contain first when safety is uncertain; then follow the
-  named runbook without collecting conversations or secrets.
-- **Example:** For a wrong answer, record the content/retrieval/prompt versions
-  and selected source IDs, not the visitor’s raw question. Disable runtime for a
-  critical fact error, reproduce with a sanitized case, and choose content
-  rollback or a reviewed retrieval fix.
-- **Trade-off:** Metadata-only diagnosis can take longer than inspecting raw
-  payloads, but preserves the application’s no-conversation-log boundary.
-- **Approval requested:** Approve this diagnostic boundary and symptom-to-runbook
-  routing. Production containment, configuration, rollback, and repair remain
-  owner-controlled.
-
 ## Safe diagnostic boundary
 
 Start with the server request ID, route, timestamp window, environment,
@@ -27,6 +9,12 @@ deployment/content/embedding/retrieval/prompt versions, response mode, semantic
 status, and stable error category. Do not collect raw questions, answers,
 history, Turnstile tokens, JWTs, emails, IPs, authorization headers, secrets,
 guest data, provider payloads, or complete content documents.
+
+Metadata-only diagnosis can take longer than dumping request or provider
+payloads, but it preserves the no-conversation-log boundary and avoids turning
+an incident into a privacy leak. Operators contain first when safety is
+uncertain and follow the named runbook instead of weakening a control to test a
+theory.
 
 If production safety, privacy, authorization, content integrity, cost, or
 rollback is uncertain, the owner disables runtime and keeps the wedding feature
@@ -68,6 +56,11 @@ flag off before deeper diagnosis.
 | KV older version observed | Eventual propagation | Complete version/hash only | Use internally consistent version; monitor convergence |
 | Worker CPU/resource error | Free CPU/request or implementation regression | CPU aggregate, corpus size, route | Reduce/disable traffic; optimize through reviewed PR, no Paid upgrade |
 | Usage/spend spike | Abuse/cache regression/provider retry | Aggregate route/mode/cache/token/quota data | Unexpected-spend runbook |
+
+For a wrong answer, record the content, retrieval, and prompt versions plus
+selected source IDs—not the visitor's raw question. A critical fact error keeps
+runtime off while a sanitized reproduction determines whether content rollback
+or a reviewed retrieval fix is appropriate.
 
 ## Wrangler and binding problems
 

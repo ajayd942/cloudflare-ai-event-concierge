@@ -2,25 +2,6 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
-## Owner review guide
-
-- **Problem:** The approved architecture names the services but does not by
-  itself prevent mixed content versions, unsafe middleware order, duplicate
-  publishes, unbounded model work, or ambiguous recovery.
-- **Decision:** Fix module responsibilities, validation order, authoritative
-  state, deadlines, cache behavior, and a recoverable publish/rollback state
-  machine before implementation tasks are created.
-- **Example:** If semantic indexing fails after a new KV publication commits,
-  the publication remains current and serves lexically. Its separate
-  version-specific status becomes `failed`; the Worker does not rewrite content
-  or query stale vectors.
-- **Trade-off:** The design favors fail-closed admin actions and explicit
-  degraded public modes over maximum availability. It also adds coordinator and
-  version bookkeeping in exchange for deterministic recovery.
-- **Approval requested:** Approve these low-level boundaries and failure rules,
-  including ADR-0008. This package still grants no code, cloud, or production
-  authority.
-
 ## Document control
 
 | Field | Value |
@@ -39,6 +20,12 @@ retrieval and generation algorithms are in the
 [retrieval design](retrieval-design.md); assurance is in the
 [security](security.md), [evaluation](evaluation-strategy.md), and
 [cost](cost-model.md) documents.
+
+The HLD names the services, but those names alone do not prevent mixed content
+versions, unsafe middleware order, duplicate publications, unbounded model
+work, or ambiguous recovery. This design accepts extra coordinator and version
+bookkeeping so admin mutations can fail closed and public reads can degrade in
+explicit, internally consistent modes.
 
 ## Design invariants
 
@@ -416,6 +403,9 @@ content authority. Public retrieval uses semantic search only when:
 
 A missing, stale, `pending`, `failed`, invalid, or unreadable status always
 means lexical-only. This handles KV propagation without combining versions.
+If indexing fails after a new KV publication commits, that publication remains
+current and serves lexically; the Worker records `failed` for that version
+instead of rewriting the publication or querying older vectors.
 
 ## Preview
 

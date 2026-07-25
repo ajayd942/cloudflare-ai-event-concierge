@@ -3,26 +3,16 @@
 Status: Proposed; index creation, model activation, production migration, and
 resource deletion are owner-only.
 
-## Owner review guide
-
-- **Problem:** Changing a model, tokenizer, pooling rule, dimensions, or metric
-  changes what every vector means. Mixing old and new vectors can retrieve the
-  wrong content even when IDs look valid.
-- **Decision:** Give the change a new embedding version and index, calibrate and
-  evaluate it independently, activate it as one reviewed publication/config
-  change, and retain the old version for rollback.
-- **Scenario:** A new model that passes staging is rebuilt from production KV;
-  staging vector values are never copied, and production never queries the old
-  index under the new version label.
-- **Trade-off and approval:** Parallel indexes temporarily use more quota and
-  operations, but prevent mixed semantics. Approve this procedure; creation,
-  migration, activation, cleanup, and production rollback remain owner-only.
-
 ## Trigger
 
 Any embedding model, tokenizer, pooling, input template, dimensions, or metric
 change. Threshold-only retrieval changes require recalibration/review but not
 necessarily a new index; changes listed above always require one.
+
+Each listed change alters what every vector means. Reusing an old index could
+retrieve the wrong content even when IDs look valid, so the migration receives a
+new embedding version and index. Parallel indexes temporarily use more quota
+and operations but prevent mixed semantics and preserve rollback.
 
 ## Preconditions
 
@@ -56,6 +46,10 @@ necessarily a new index; changes listed above always require one.
     usage.
 12. Delete old resources only in a separately approved human action after
     rollback no longer depends on them.
+
+Passing staging does not make its vector values portable to production.
+Production rebuilds the approved inputs from current KV and never queries the
+old index under the new version label.
 
 ## Failure/rollback
 

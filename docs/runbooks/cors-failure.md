@@ -2,20 +2,6 @@
 
 Status: Proposed; production origin/trust changes and deployment are owner-only.
 
-## Owner review guide
-
-- **Problem:** A rejected approved origin breaks the widget, while an accepted
-  unapproved origin lets another site invoke the browser API under an
-  unintended trust assumption.
-- **Decision:** Fail closed, compare exact scheme/host/port with the approved
-  inventory, test positive and lookalike origins, and correct configuration only
-  through review.
-- **Scenario:** If `www.example.test` works but only `example.test` was approved,
-  runtime stays off; the operator does not add a wildcard as a temporary fix.
-- **Trade-off and approval:** Exact matching makes canonical-origin mistakes
-  visible instead of silently broadening access. Approve this response;
-  DNS/origin/trust changes, deployment, and re-enable remain owner-only.
-
 ## Triggers
 
 - approved browser origin is rejected; or
@@ -23,6 +9,10 @@ Status: Proposed; production origin/trust changes and deployment are owner-only.
 
 The second case is security-impacting: owner disables runtime and keeps the
 wedding feature flag off until corrected.
+Exact matching can expose a canonical-origin mistake, but that visible failure
+is safer than broadening browser access. If `www.example.test` works while only
+`example.test` was approved, runtime stays off; a wildcard is not a temporary
+fix.
 
 ## Diagnosis
 

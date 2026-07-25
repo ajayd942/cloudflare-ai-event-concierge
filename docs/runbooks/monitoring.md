@@ -3,23 +3,12 @@
 Status: Proposed; production containment, alert destinations, and policy changes
 are owner-only.
 
-## Owner review guide
-
-- **Problem:** Monitoring that stores conversations creates privacy risk, while
-  an alert without a containment path does not protect availability, safety, or
-  cost.
-- **Decision:** Monitor no-AI health, aggregate stable metadata, versions,
-  quotas, quality modes, and scheduled control evidence; route each alert to a
-  bounded runbook.
-- **Scenario:** A spike in generated responses is investigated through counts,
-  cache modes, token totals, and versions—not raw visitor questions—and runtime
-  is disabled if runaway cost is credible.
-- **Trade-off and approval:** Metadata-only signals may make diagnosis slower,
-  but preserve the no-conversation-log promise. Approve the cadence and
-  triage; destinations, thresholds, containment, and re-enable remain
-  owner-only.
-
 ## Scheduled monitoring
+
+Monitoring uses no-AI health and aggregate stable metadata because storing
+conversations would create a privacy risk. These signals can make diagnosis
+slower, but every alert has a containment path and the application preserves its
+no-conversation-log promise.
 
 - Hourly: external `/health` check with no AI call.
 - Daily during launch/incident: error rate, response modes, cache ratio,
@@ -47,6 +36,10 @@ are owner-only.
    content-rollback, backup, or deployment runbook.
 7. Verify recovery with sanitized evidence and record limitations/follow-up.
 8. Owner alone decides re-enable, pause, rollback, or decommission.
+
+A spike in generated responses is investigated through counts, cache modes,
+token totals, and versions—not visitor questions. Credible runaway cost keeps
+runtime disabled while the bounded spend procedure determines the cause.
 
 ## Monitoring failure
 

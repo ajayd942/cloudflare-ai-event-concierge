@@ -2,22 +2,13 @@
 
 Status: Proposed; production execution is owner-only.
 
-## Owner review guide
-
-- **Problem:** Rebuilding or deploying the wrong artifact can make staging
-  evidence irrelevant, and deployment success does not prove routes, trust,
-  content compatibility, or cost controls are safe.
-- **Decision:** Deploy the exact reviewed artifact, keep runtime and host
-  exposure off, verify boundaries and smokes, and record a compatible rollback
-  deployment before enablement.
-- **Scenario:** If `/admin` loses Access protection after deployment, runtime
-  remains off and the recorded prior Worker is restored; the issue is not
-  “fixed” by weakening another control.
-- **Trade-off and approval:** The sequence slows release and may keep a healthy
-  build disabled while evidence completes. Approve it as the default; merge,
-  credentials, production deploy/rollback, and enablement remain owner-only.
-
 ## Preconditions
+
+Deploy the exact reviewed artifact: rebuilding different bytes would make
+staging evidence irrelevant. Deployment success alone does not prove route
+precedence, trust controls, content compatibility, or cost boundaries, so
+runtime and host exposure remain off until those checks and a compatible
+rollback target are recorded.
 
 - Approved PR is merged by the owner and required checks pass.
 - The exact commit/artifact passed staging or this is the staging deployment.
@@ -55,6 +46,10 @@ ambiguous.
 11. Record all results. Owner separately decides runtime enablement.
 12. Only after Worker/content evidence passes, owner separately evaluates and
     enables the wedding-site feature flag.
+
+If `/admin` loses Access protection, keep runtime off and restore the recorded
+prior Worker. Weakening another control to make the new deployment usable would
+invalidate the release rather than repair it.
 
 ## Failure/rollback
 

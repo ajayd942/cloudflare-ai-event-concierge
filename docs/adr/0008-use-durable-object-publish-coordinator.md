@@ -11,25 +11,6 @@ Supersedes: None
 
 Superseded by: None
 
-## Owner review guide
-
-- **Problem:** KV can show two callers different recent values and cannot
-  atomically reserve a publish. A browser timeout or two admins clicking
-  publish could otherwise create conflicting versions or repeat expensive side
-  effects.
-- **Decision:** Route every content transition in an environment through one
-  strongly consistent SQLite-backed Durable Object. It records progress and
-  retry results while KV remains the readable content authority.
-- **Example:** The Worker writes the new publication and then resets before the
-  browser receives a response. A retry with the same key resumes from the
-  recorded checkpoint and returns the same version; it does not publish again.
-- **Trade-off:** This adds a Cloudflare binding, storage schema, monitoring, and
-  another failure dependency. When it is unavailable, admin mutations fail
-  closed while valid public KV reads continue.
-- **Approval requested:** Approve the coordinator choice, one namespace per
-  environment, and seven-day replay window. Namespace creation, migration, and
-  production deployment remain separately owner-approved.
-
 ## Context
 
 The approved HLD requires a strict serialization and idempotency primitive for
@@ -37,6 +18,11 @@ publish and rollback. Workers KV remains the readable content authority, but its
 eventual consistency cannot implement a lock, compare-and-swap, or atomic
 idempotency journal. Publish also spans KV, Workers AI, Vectorize, and
 verification, so no cross-service transaction exists.
+
+In practical terms, two administrators can see different recent KV values, and
+a browser timeout does not reveal whether a publish committed. Without a
+strongly consistent coordinator, a second click or retry could allocate a
+conflicting version or repeat expensive side effects.
 
 The detailed design therefore needs one coordinator that:
 
@@ -51,6 +37,9 @@ The detailed design therefore needs one coordinator that:
 Cloudflare currently supports SQLite-backed Durable Objects on Workers Free.
 Their private storage is strongly consistent and transactional. This
 availability must still be revalidated before implementation and launch.
+The extra binding, schema, and failure dependency are accepted in exchange for
+deterministic recovery. If the coordinator is unavailable, admin mutations fail
+closed while valid public KV reads continue.
 
 ## Options considered
 
@@ -115,6 +104,10 @@ snapshot key, ULID content version, vector IDs, index-status key, and complete
 published-document hash. A retry repeats only an idempotent operation and checks
 that any existing value has the expected hash.
 
+For example, if the Worker writes the new publication and resets before the
+browser receives a response, a retry with the same key resumes from the stored
+checkpoint and returns that version rather than publishing again.
+
 The coordinator stores only operation metadata, bounded error categories, and a
 sanitized replay response. It does not store draft or published content,
 questions, answers, Access JWTs, emails, IPs, Turnstile tokens, provider
@@ -171,6 +164,9 @@ Operational and cost consequences:
 
 - Approver: Repository owner
 - Decision date: Pending owner review
+- Decision requested: approve the coordinator choice, one namespace per
+  environment, and the seven-day replay window. Namespace creation, migration,
+  and production deployment remain separately owner-approved.
 - Related Linear issue: [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 - Related PR: This pull request
 - Evidence reviewed: [Detailed design](../detailed-design.md),

@@ -2,22 +2,12 @@
 
 Status: Proposed; production content approval and execution are owner-only.
 
-## Owner review guide
-
-- **Problem:** Publishing crosses KV, embeddings, Vectorize, and smoke checks,
-  so a timeout does not reveal whether nothing happened or a new version is
-  already public.
-- **Decision:** Validate once, submit with one idempotency key, retry the same
-  operation after uncertainty, and treat the committed KV version as current
-  even when later readiness or smoke work warns.
-- **Scenario:** If the response is lost after `content:published` is written,
-  retrying the same key reports that version; starting a new publish could
-  create misleading history and duplicate work.
-- **Trade-off and approval:** Publication can succeed lexically while semantic
-  readiness remains pending, and unsafe warnings keep runtime off. Approve this
-  procedure; production content, execution, and re-enable remain owner-only.
-
 ## Preconditions
+
+Publishing crosses KV, embeddings, Vectorize, and smoke checks, so a timeout
+does not prove that nothing happened. The operator validates once and preserves
+one idempotency key so an uncertain result can be recovered without creating a
+second publication.
 
 - Correct environment is visible.
 - Saved draft ETag is current; validation and diff are complete.
@@ -55,6 +45,11 @@ A failure after `content:published` commits does not mean the old version is
 current. Treat the new version as current, keep runtime off if evidence is
 unsafe, and remediate smoke/readiness/cleanup. Never repeat with a new version
 merely to hide an uncertain response.
+
+If the response is lost after the KV write, retrying the same key reports that
+version. Starting a new publish would create misleading history and duplicate
+work. The new version may serve lexically while semantic readiness remains
+pending; unsafe warnings keep runtime off.
 
 ## Rollback
 

@@ -2,28 +2,17 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
-## Owner review guide
-
-- **Problem:** Similar-looking text or a confident model can produce an answer
-  from irrelevant, stale, or unsupported information.
-- **Decision:** Require current KV content, independently gated lexical and
-  semantic evidence, an approved calibration artifact, bounded context, and a
-  fixed no-model fallback when relevance is insufficient.
-- **Example:** A question mentioning “7:00” cannot select an otherwise similar
-  entry containing only “5:00” on lexical evidence. If no safe current candidate
-  remains, the visitor receives the fixed fallback and Claude is not called.
-- **Trade-off:** Conservative gates reject some questions that might have been
-  answerable, and lexical-only degradation has lower paraphrase recall. This is
-  accepted to prevent invented event facts and unbounded model use.
-- **Approval requested:** Approve normalization, scoring, embedding, calibration,
-  fusion, prompt, output, cache, and failure contracts. Numeric gates remain a
-  later owner-reviewed evidence artifact.
-
 ## Outcome and invariants
 
 The retrieval layer combines deterministic lexical evidence with current-version
 semantic evidence, rejects unsupported questions before generation, and keeps a
 safe lexical path when semantic services are unavailable.
+
+Similar wording is not proof that two event facts are compatible, and a fluent
+model response cannot repair irrelevant or stale evidence. The design therefore
+accepts some unanswered questions and lower paraphrase recall during
+lexical-only operation in exchange for preventing invented facts and unbounded
+model work.
 
 - Input is English-only and treated as untrusted data.
 - Only enabled entries in one validated current KV publication are candidates.
@@ -260,6 +249,11 @@ fused =
 A candidate is eligible if either independent gate accepts it and its ID resolves
 to current KV. Raw lexical and cosine scores are never added directly.
 Unavailable semantic evidence is not treated as zero-confidence acceptance.
+
+Critical tokens such as times remain an independent safety check. A question
+mentioning `7:00`, for example, cannot select an otherwise similar entry that
+contains only `5:00` on lexical evidence; if no safe current candidate remains,
+the fixed fallback is returned without Claude.
 
 Sort eligible candidates by:
 

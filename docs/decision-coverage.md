@@ -2,31 +2,20 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
-## Owner review guide
-
-- **Problem:** A large design can appear complete while silently dropping an
-  approved requirement or disguising an unresolved environment choice as an
-  implementation decision.
-- **Decision:** Account for every approved planning and product identifier as
-  specified, preserved, explicitly superseded, or owner-supplied, with a link
-  to detailed evidence.
-- **Example:** The matrix does not invent production origins for security
-  decisions S-01–S-05; it fixes exact-origin validation and records the actual
-  origins as blocked owner inputs.
-- **Trade-off:** Ranges make the matrix compact, so reviewers must follow links
-  for per-rule detail. Automated expansion verifies that no identifier inside a
-  range is omitted.
-- **Approval requested:** Confirm that this disposition accurately preserves
-  the approved baseline and that the listed owner inputs are appropriately
-  withheld from agent authority.
-
 ## Reading the matrix
 
-Ranges are inclusive and account for every identifier between their endpoints;
-there are no omitted IDs. `Specified` means this package turns the approved
-decision into an implementation/test/operations contract. `Owner input` means
-the behavior is fixed but its environment-specific value/action remains
-human-supplied. `Superseded` is used only for an explicit accepted ADR.
+This matrix prevents a large design from appearing complete while silently
+dropping an approved requirement or treating an unresolved environment value as
+an implementation choice. Ranges are inclusive and account for every identifier
+between their endpoints; validation expands them to prove that there are no
+omitted IDs. Reviewers follow the linked evidence for per-rule detail.
+
+`Specified` means this package turns the approved decision into an
+implementation/test/operations contract. `Owner input` means the behavior is
+fixed but its environment-specific value/action remains human-supplied.
+`Superseded` is used only for an explicit accepted ADR. For example, the package
+fixes exact-origin validation for S-01–S-05 but does not invent production
+origins, which remain owner inputs.
 
 No approved product/HLD decision is intentionally superseded by AJA-7.
 ADR-0008 refines the HLD's delegated coordinator choice while preserving KV as

@@ -2,25 +2,12 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
-## Owner review guide
-
-- **Problem:** Browser, admin, and Worker implementations can disagree in small
-  but dangerous ways—such as accepting an unknown field, overwriting a newer
-  draft, or retrying publish as a second operation.
-- **Decision:** Fix one closed, versioned JSON contract with explicit limits,
-  stable error codes, strong ETags for change detection, and idempotency keys
-  for publish/rollback recovery.
-- **Example:** If two admin tabs edit revision 12, the first save changes the
-  ETag. The second receives `DRAFT_CONFLICT` and must reconcile instead of
-  silently replacing the first edit.
-- **Trade-off:** Strict schemas reject speculative client fields and require a
-  new API version for breaking changes, but make validation and failure
-  handling predictable.
-- **Approval requested:** Approve the route, schema, limit, error, concurrency,
-  CORS, and header contracts below. This does not approve an implementation or
-  any production endpoint.
-
 ## Contract rules
+
+This contract prevents browser, admin, and Worker implementations from
+interpreting the same request differently. Closed schemas and versioned routes
+make failure handling predictable, at the cost of rejecting speculative client
+fields and requiring a new major API version for breaking changes.
 
 - All APIs are HTTPS JSON. Request and response bodies use UTF-8.
 - Public routes are `/health` and `/api/v1/*`; admin routes are
@@ -361,6 +348,10 @@ Response `200` returns the saved draft, its incremented server revision, and a
 new ETag. No-op saves are rejected as `400 INVALID_REQUEST`; they do not consume
 a same-key KV write.
 
+If two admin tabs start from the same ETag, the first accepted save changes it.
+The second receives `409 DRAFT_CONFLICT` and must reconcile instead of silently
+overwriting the first edit.
+
 ### `POST /admin/api/v1/preview`
 
 Body limit: 16 KiB. Requires the current draft `If-Match`. Preview uses the
@@ -439,6 +430,10 @@ Response `202` for the same active key/hash:
   "operation": "publish"
 }
 ```
+
+After a lost response, the client retries status with the same idempotency key.
+The coordinator returns the already-active or completed operation; starting a
+new publish would create a second operation rather than recover the first.
 
 `status` is `completed` or `completed_with_warnings` at terminal success.
 `semanticStatus` is `ready` or `pending` at publication time; initial upsert

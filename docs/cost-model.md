@@ -2,22 +2,6 @@
 
 Status: Proposed for owner approval under [AJA-7](https://linear.app/ajayd94/issue/AJA-7/seed-34-produce-the-detailed-design-and-assurance-package)
 
-## Owner review guide
-
-- **Problem:** A public AI demo can turn abuse, retries, or changed provider
-  terms into unexpected charges or quota exhaustion.
-- **Decision:** Keep Cloudflare services on eligible Free plans, target at most
-  USD 5 in normal monthly variable cost, bound every expensive request, and
-  disable or pause instead of automatically buying more capacity.
-- **Example:** If Anthropic usage reaches 80% of the owner-set monthly limit,
-  the owner disables runtime, investigates aggregate request modes, and
-  reforecasts before re-enabling; the system does not raise the limit itself.
-- **Trade-off:** The concierge may become unavailable during a quota or pricing
-  problem. That loss of availability is accepted to preserve cost authority.
-- **Approval requested:** Approve the formulas, alert/containment thresholds,
-  and Free-only posture. Exact budgets, provider alerts, billing, and any plan
-  change remain owner inputs.
-
 ## Policy
 
 Normal operation targets no more than USD 5 per month, excluding the already
@@ -29,6 +13,11 @@ charge.
 Pricing, quotas, model availability, and alert features are time-sensitive.
 This model records a planning snapshot, formulas, and release checks; it is not a
 promise that provider terms remain unchanged.
+
+Abuse, retries, or changed provider terms can create charges before a functional
+outage is obvious. The design therefore accepts temporary unavailability during
+quota or pricing problems rather than automatically buying capacity or raising
+a provider limit.
 
 ## Planning snapshot
 
@@ -42,6 +31,16 @@ Official provider pages were revalidated on 2026-07-25:
 | Workers AI | Current free allocation is 10,000 neurons/day; BGE small is listed at 1,841 neurons/million input tokens | [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) |
 | Durable Objects | SQLite-backed objects are currently available on Free with daily request/compute/row limits and 5 GB total SQLite storage | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) |
 | Claude Haiku 4.5 | Current standard first-party price is USD 1/million input tokens and USD 5/million output tokens | [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) |
+
+Cloudflare's product-specific [Vectorize pricing](https://developers.cloudflare.com/vectorize/platform/pricing/),
+[limits](https://developers.cloudflare.com/vectorize/platform/limits/), and
+[changelog](https://developers.cloudflare.com/vectorize/platform/changelog/)
+pages all document Workers Free availability. The broader Workers pricing page
+currently contains a contradictory paid-only sentence. The product-specific
+pages are the planning evidence for this proposal, but implementation must
+confirm that the target Free account can create and bind the required index
+before bootstrap. If it cannot, the issue moves to `Needs Human Decision`; the
+project does not enable Workers Paid or silently remove Vectorize.
 
 Implementation and launch must reread the sources, record the date and changed
 terms, and stop for human review if the approved Free-only/security contract is
@@ -209,6 +208,10 @@ launch checklist item and must not be overstated.
 Rate limits are not strict spending limits. Provider budget/alerts, no-Claude
 paths, request bounds, and kill switches are independent denial-of-wallet
 controls.
+
+For example, at 80% of the owner-set Anthropic limit, runtime remains disabled
+until aggregate request modes identify the cause and a current forecast supports
+re-enablement. The system never raises the limit itself.
 
 ## Cost telemetry
 

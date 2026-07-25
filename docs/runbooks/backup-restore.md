@@ -3,26 +3,16 @@
 Status: Proposed; backup location, keys, restore, and production actions are
 owner-only.
 
-## Owner review guide
-
-- **Problem:** KV and snapshots are not an owner-controlled disaster-recovery
-  copy; a bad deletion, account problem, or integrity failure could remove the
-  only usable content history.
-- **Decision:** Export validated content and manifests to encrypted
-  owner-controlled storage, test restore in isolation, and restore production
-  only by creating a reviewed new version.
-- **Scenario:** If current content is lost, the operator imports a verified
-  backup into staging or a new recovery target and rebuilds vectors from KV; the
-  operator never treats saved vector values as authority.
-- **Trade-off and approval:** Encrypted custody and quarterly restore tests add
-  owner work but provide evidence the backup is usable. Approve this procedure;
-  the storage location, keys, retention, and production recovery remain
-  separately owner-only.
-
 ## Backup
 
 Trigger after every production publish/rollback and on the approved periodic
 schedule.
+
+KV and its snapshots are not an owner-controlled disaster-recovery copy; an
+account problem or destructive error could remove the only usable history.
+Encrypted exports and periodic isolated restore tests add owner work, but they
+prove that content can be recovered without treating saved vector values as
+authority.
 
 1. Export current published content through the protected admin API.
 2. Export current draft and the protected snapshot inventory/manifests.
@@ -50,6 +40,11 @@ Run quarterly and after data/schema/embedding changes:
 8. Record RTO observation, integrity result, and gaps. Do not claim an SLA.
 
 ## Production recovery
+
+Production recovery creates a reviewed new content version rather than
+overwriting history. If current content is lost, the operator verifies the
+backup in staging or a new recovery target and rebuilds vectors from restored KV
+content.
 
 1. Owner declares/approves recovery and disables runtime/wedding feature flag.
 2. Preserve current evidence; do not overwrite an immutable snapshot.

@@ -6,24 +6,12 @@ This guide describes the protected, nontechnical admin workflow. It does not
 grant production content authority; the repository owner approves production
 content, identities, runtime enablement, and rollback execution.
 
-## Owner review guide
-
-- **Problem:** A correct backend can still be operated unsafely if an
-  administrator mistakes saving or previewing for publishing, retries a timed
-  out operation as new work, or assumes semantic indexing is authoritative.
-- **Decision:** Make draft, preview, publish, rollback, import/export, and
-  runtime control visibly separate workflows with explicit confirmation and
-  recovery guidance.
-- **Example:** If publish times out after the new KV document commits, the admin
-  retries the same operation instead of pressing publish again; the UI then
-  reports the already-current version and avoids a duplicate publication.
-- **Trade-off:** Extra review screens and confirmations slow rare admin actions,
-  but reduce accidental public changes and ambiguous recovery.
-- **Approval requested:** Approve this as the expected admin experience and
-  operator behavior. Production content approval and every production action
-  remain owner-only.
-
 ## Safety rules
+
+Draft, preview, publish, rollback, import/export, and runtime control are
+visibly separate workflows. Their confirmations slow rare admin actions, but
+prevent an editor from mistaking a saved draft or realistic preview for a
+public change.
 
 - Use only fictional or sanitized information approved for public display.
 - Never enter guest lists, private addresses/phone numbers, RSVP codes, internal
@@ -106,6 +94,11 @@ Follow [the publish runbook](runbooks/publish.md). In the UI:
 7. Record the new version, semantic status, exact/paraphrase/unsupported/
    forced-lexical smoke results, and warnings.
 8. Export/backup the publication after success.
+
+The retry keeps the original idempotency key because the new KV publication may
+already have committed before the response was lost. Starting a new publish
+would create new history and repeat work instead of reporting the current
+operation.
 
 Possible terminal outcomes:
 
