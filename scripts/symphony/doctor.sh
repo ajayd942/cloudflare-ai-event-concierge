@@ -53,6 +53,7 @@ runtime_policy="$(
     command = config.dig("codex", "command").to_s
     values = [
       config.dig("codex", "approval_policy"),
+      config.dig("codex", "stall_timeout_ms"),
       config.dig("codex", "thread_sandbox"),
       config.dig("codex", "turn_sandbox_policy", "type"),
       command.include?("shell_environment_policy.ignore_default_excludes=true"),
@@ -64,8 +65,9 @@ runtime_policy="$(
     puts values.join("\t")
   ' "$repo_root/WORKFLOW.md"
 )" || fail "WORKFLOW.md front matter is invalid"
-IFS=$'\t' read -r approval_policy thread_sandbox turn_sandbox_type explicit_secret_filter environment_allowlist has_gh_token has_github_token leaks_linear_token <<< "$runtime_policy"
+IFS=$'\t' read -r approval_policy stall_timeout_ms thread_sandbox turn_sandbox_type explicit_secret_filter environment_allowlist has_gh_token has_github_token leaks_linear_token <<< "$runtime_policy"
 test "$approval_policy" = "never" || fail "codex.approval_policy must be never for the installed Codex app-server"
+test "$stall_timeout_ms" = "0" || fail "blind Codex stale-session restarts must remain disabled"
 test "$thread_sandbox" = "danger-full-access" || fail "codex.thread_sandbox must be danger-full-access"
 test "$turn_sandbox_type" = "dangerFullAccess" || fail "codex.turn_sandbox_policy.type must be dangerFullAccess"
 test "$explicit_secret_filter" = "true" || fail "Codex shell policy must explicitly control default secret filtering"
@@ -103,6 +105,7 @@ printf 'PASS: Codex, Git, GitHub CLI, and support tools\n'
 printf 'PASS: Linear Keychain credential and viewer\n'
 printf 'PASS: dedicated GitHub credential can read the repository\n'
 printf 'PASS: Codex approval policy is compatible with the installed app-server\n'
+printf 'PASS: blind Codex stale-session restarts are disabled\n'
 printf 'PASS: Codex danger-full-access thread and turn policies\n'
 printf 'PASS: restricted agent shell environment and host-side Linear token\n'
 printf 'PASS: clean main checkout and repository workflow\n'

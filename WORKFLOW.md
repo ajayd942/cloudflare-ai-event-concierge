@@ -34,6 +34,9 @@ agent:
   max_turns: 20
 codex:
   approval_policy: never
+  # Silence alone is not reliable failure evidence. Diagnose a quiet foreground
+  # run deliberately instead of aborting and restarting its active turn.
+  stall_timeout_ms: 0
   command: >-
     "$CODEX_BIN" --config shell_environment_policy.inherit=all
     --config shell_environment_policy.ignore_default_excludes=true
